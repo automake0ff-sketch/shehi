@@ -1,114 +1,45 @@
-import { CartItem } from '../types/chechis';
+import { RESTAURANT_CONFIG } from '../config/restaurantConfig';
+import { CartItem } from '../types/menu';
 import { formatEuro, sanitizePhoneDigits } from './format';
 
-export interface OrderCheckoutData {
-  customerName: string;
-  customerPhone: string;
-  modality: 'pickup' | 'delivery';
-  desiredTime: string;
-  address: string;
-  observations: string;
-  paymentMethod: string;
-}
-
-export interface ReservationFormData {
-  name: string;
-  phone: string;
-  guests: number;
-  date: string;
-  time: string;
-  observations: string;
-}
-
-export function buildOrderWhatsAppMessage(
+export function buildWhatsAppOrderMessage(
   items: CartItem[],
-  checkout: OrderCheckoutData,
-  subtotalBase: number,
-  extrasTotal: number,
-  grandTotal: number,
-  hasPendingPrices: boolean,
-  modalityLabel: string,
-  paymentConfirmed: boolean
+  orderNotes: string,
+  verifiedSubtotal: number | null
 ): string {
-  const itemLines = items
-    .map((item) => {
-      const unitTotal = (item.unitBasePrice ?? 0) + item.extrasPrice;
-      const lineTotal = item.hasPendingPrice ? 'Precio por confirmar' : formatEuro(unitTotal * item.quantity);
-      const selectedStr =
-        item.selectedIngredients.length > 0 ? item.selectedIngredients.join(', ') : 'Estándar de la casa';
-      const removedStr =
-        item.removedIngredients.length > 0 ? `\n  Sin: ${item.removedIngredients.join(', ')}` : '';
-      const extrasStr =
-        item.selectedExtras.length > 0
-          ? item.selectedExtras.map((e) => `${e.name} (+${formatEuro(e.price)})`).join(', ')
-          : 'Ninguno';
-      const obsStr = item.observations.trim() ? item.observations.trim() : 'Sin observaciones';
+  const lines = items.map((item) => {
+    const priceText =
+      item.priceConfirmed && item.unitPrice !== null
+        ? formatEuro(item.unitPrice * item.quantity)
+        : 'Precio pendiente de confirmar';
+    const optionText = item.selectedOption ? `\n  Opción: ${item.selectedOption}` : '';
+    const notesText = item.notes ? `\n  Nota: ${item.notes}` : '';
+    return `- ${item.name} x${item.quantity} (${priceText})${optionText}${notesText}`;
+  });
 
-      return `- ${item.name} (${lineTotal})
-- Cantidad: ${item.quantity}
-- Ingredientes seleccionados: ${selectedStr}${removedStr}
-- Extras: ${extrasStr}
-- Observaciones: ${obsStr}`;
-    })
-    .join('\n\n');
+  const totalLine =
+    verifiedSubtotal !== null
+      ? `Total verificado: ${formatEuro(verifiedSubtotal)}`
+      : 'Total: Pendiente de confirmar precios por el restaurante';
 
-  const addressLine =
-    checkout.modality === 'delivery' && checkout.address.trim()
-      ? `\nDirección de entrega: ${checkout.address.trim()}`
-      : '';
-
-  const paymentLine =
-    paymentConfirmed && checkout.paymentMethod
-      ? `\nMétodo de pago preferido: ${checkout.paymentMethod}`
-      : '\nMétodo de pago: Pendiente de confirmar con el establecimiento';
-
-  const generalObs = checkout.observations.trim()
-    ? `\nNotas generales: ${checkout.observations.trim()}`
+  const generalNotes = orderNotes.trim()
+    ? `\n\nObservaciones generales:\n${orderNotes.trim()}`
     : '';
 
-  const pendingNote = hasPendingPrices
-    ? ' (algunos productos tienen precio pendiente de confirmar)'
-    : '';
+  return `Hola ${RESTAURANT_CONFIG.fullName}, me gustaría consultar disponibilidad para el siguiente pedido:
 
-  return `Hola Chechi's. Quiero realizar el siguiente pedido:
+${lines.join('\n')}
 
-CLIENTE:
-Nombre: ${checkout.customerName.trim()}
-Teléfono: ${checkout.customerPhone.trim()}
+${totalLine}${generalNotes}
 
-PEDIDO:
-${itemLines}
-
-RESUMEN:
-Subtotal: ${formatEuro(subtotalBase)}
-Extras: ${formatEuro(extrasTotal)}
-TOTAL: ${formatEuro(grandTotal)}${pendingNote}
-
-MODALIDAD:
-${modalityLabel}${addressLine}${paymentLine}${generalObs}
-
-HORA DESEADA:
-${checkout.desiredTime}
-
-Por favor, confirmad disponibilidad y aceptación del pedido.`;
+Quedo a la espera de vuestra confirmación sobre disponibilidad y condiciones del pedido.`;
 }
 
-export function buildReservationWhatsAppMessage(form: ReservationFormData): string {
-  const obs = form.observations.trim() ? form.observations.trim() : 'Sin observaciones';
-  return `Hola Chechi's, me gustaría solicitar una reserva.
-
-Nombre: ${form.name.trim()}
-Teléfono: ${form.phone.trim()}
-Fecha: ${form.date}
-Hora: ${form.time}
-Comensales: ${form.guests}
-Observaciones: ${obs}
-
-¿Podéis confirmarme la disponibilidad?`;
-}
-
-export function buildWhatsAppUrl(phoneNumber: string, message: string): string | null {
-  const digits = sanitizePhoneDigits(phoneNumber);
+export function getWhatsAppOrderUrl(message: string): string | null {
+  if (!RESTAURANT_CONFIG.whatsappEnabled) {
+    return null;
+  }
+  const digits = sanitizePhoneDigits(RESTAURANT_CONFIG.whatsappPhone);
   if (!digits || digits.length < 7) {
     return null;
   }

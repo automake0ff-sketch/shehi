@@ -1,114 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  --color-charcoal: #111111;
-  --color-charcoal-soft: #1a1816;
-  --color-cream: #F5EBDD;
-  --color-maple: #B52B26;
-  --color-toasted: #75452F;
+  --color-cream: #F6EFE4;
+  --color-cream-deep: #EDE2D2;
+  --color-toasted: #C89B6E;
+  --color-toasted-dark: #75452F;
+  --color-burgundy: #7A1E24;
+  --color-burgundy-dark: #5E151A;
+  --color-ink: #1F1815;
+  --color-ink-soft: #5A463B;
 
-  --font-display: "Oswald", Impact, sans-serif;
-  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
-    background-color: #111111;
-    color: #F5EBDD;
+    background-color: #F6EFE4;
+    color: #1F1815;
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #111111;
-    color: #F5EBDD;
+    background-color: #F6EFE4;
+    color: #1F1815;
   }
 }
 
 .font-display {
-  font-family: "Oswald", Impact, sans-serif;
+  font-family: "Fraunces", Georgia, serif;
 }
 
-.font-editorial {
-  font-family: "Instrument Serif", Georgia, serif;
+/* Subtle warm paper grain */
+.bg-paper-grain {
+  background-image: radial-gradient(rgba(31, 24, 21, 0.035) 1px, transparent 0);
+  background-size: 22px 22px;
 }
 
-/* Subtle editorial film grain overlay */
-.bg-grain {
-  background-image: radial-gradient(rgba(245, 235, 221, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Atmospheric smoke wisps */
-@keyframes smokeFloat {
-  0% {
-    transform: translate3d(0, 14px, 0) scale(0.95);
-    opacity: 0;
-  }
-  30% {
-    opacity: 0.28;
-  }
-  70% {
-    opacity: 0.16;
-  }
-  100% {
-    transform: translate3d(-16px, -65px, 0) scale(1.25);
-    opacity: 0;
-  }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-@keyframes smokeFloatAlt {
-  0% {
-    transform: translate3d(0, 10px, 0) scale(0.9);
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.22;
-  }
-  100% {
-    transform: translate3d(18px, -80px, 0) scale(1.32);
-    opacity: 0;
-  }
-}
-
-.animate-smoke-1 {
-  animation: smokeFloat 7s ease-in-out infinite;
-}
-
-.animate-smoke-2 {
-  animation: smokeFloatAlt 9s ease-in-out infinite 2s;
-}
-
-.animate-smoke-3 {
-  animation: smokeFloat 11s ease-in-out infinite 4.2s;
-}
-
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #111111;
+  background: #F6EFE4;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #332721;
+  background: #C9B7A2;
   border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #75452F;
-}
-
-/* Tabular numbers for prices */
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+  background: #7A1E24;
 }
